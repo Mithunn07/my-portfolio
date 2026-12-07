@@ -919,6 +919,11 @@ select {
   align-items: center;
   justify-content: space-between;
 }
+.project-link-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
 .project-num {
   font-family: var(--font-mono);
   font-size: 0.7rem;
