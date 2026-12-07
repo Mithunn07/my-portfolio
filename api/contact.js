@@ -1,4 +1,9 @@
-const { Resend } = require('resend');
+let Resend;
+try {
+  ({ Resend } = require('resend'));
+} catch (e) {
+  Resend = null;
+}
 
 // Helper to escape HTML characters and prevent injection
 function escapeHtml(string) {
@@ -82,7 +87,14 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // 5. Verify Resend API Key configuration
+    // 5. Verify Resend SDK & API Key configuration
+    if (!Resend) {
+      return res.status(500).json({
+        success: false,
+        error: 'Email SDK (resend) is not installed on the server. Please run "npm install".'
+      });
+    }
+
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
       console.error('RESEND_API_KEY environment variable is not configured.');
@@ -180,11 +192,11 @@ ${trimmedMessage}
 Direct reply will be sent to: ${trimmedEmail}
     `.trim();
 
-    // 7. Send email via Resend
+    // 7. Send email via Resend (SDK v4 uses camelCase replyTo)
     const { data, error } = await resend.emails.send({
       from: sender,
       to: [recipient],
-      reply_to: trimmedEmail,
+      replyTo: trimmedEmail,
       subject: subject,
       html: htmlContent,
       text: textContent
@@ -201,7 +213,7 @@ Direct reply will be sent to: ${trimmedEmail}
     return res.status(200).json({
       success: true,
       message: 'Inquiry delivered successfully to Mithun.',
-      id: data.id
+      id: data?.id
     });
 
   } catch (err) {

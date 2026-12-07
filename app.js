@@ -732,6 +732,10 @@ let isCursorNearStarGlobal = false;
     setStatus('Delivering your message to Mithun...', 'info');
 
     try {
+      if (window.location.protocol === 'file:') {
+        throw new Error('Contact form requires running via "npm start" or the deployed Vercel URL.');
+      }
+
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
@@ -771,7 +775,10 @@ let isCursorNearStarGlobal = false;
         });
       } else {
         // Genuine Error from Backend or Resend
-        const errorMsg = data.error || 'Failed to deliver message. Please check the information and try again.';
+        const fallbackError = response.status === 404 || response.status === 405
+          ? 'Contact API endpoint is unavailable here. Start the local server ("npm start") or use the Vercel deployment.'
+          : 'Failed to deliver message. Please check the information and try again.';
+        const errorMsg = data.error || fallbackError;
         throw new Error(errorMsg);
       }
     } catch (err) {
